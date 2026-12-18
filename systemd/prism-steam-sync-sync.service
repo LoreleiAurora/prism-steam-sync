@@ -1,0 +1,10 @@
+[Unit]
+Description=Prism Launcher → Steam Instance Sync (one-shot sync)
+After=default.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python -m prism_steam_sync sync
+
+[Install]
+WantedBy=default.target

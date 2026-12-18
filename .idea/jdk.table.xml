@@ -1,0 +1,30 @@
+<application>
+  <component name="ProjectJdkTable">
+    <jdk version="2">
+      <name value="Python 3.11 (prism-steam-sync)" />
+      <type value="Python SDK" />
+      <version value="Python 3.11.18" />
+      <homePath value="$PROJECT_DIR$/.venv/bin/python" />
+      <roots>
+        <annotationsPath>
+          <root type="composite" />
+        </annotationsPath>
+        <classPath>
+          <root type="composite">
+            <root url="file://$PROJECT_DIR$/.venv/lib/python3.11/site-packages" type="simple" />
+          </root>
+        </classPath>
+        <javadocPath>
+          <root type="composite" />
+        </javadocPath>
+        <sourcePath>
+          <root type="composite" />
+        </sourcePath>
+      </roots>
+      <additional ASSOCIATED_PROJECT_PATH="$PROJECT_DIR$" REQUIREMENTS_FILE="pyproject.toml" WORKING_DIRECTORY="$PROJECT_DIR$" SDK_UUID="7a4f2b91-6c3d-4e58-9a20-5f1c8d2b3e64" IS_UV="true" UV_WORKING_DIR="$PROJECT_DIR$" UV_VENV_PATH="$PROJECT_DIR$/.venv" UV_TOOL_PATH="$USER_HOME$/.local/bin/uv">
+        <setting name="FLAVOR_ID" value="UvSdkFlavor" />
+        <setting name="FLAVOR_DATA" value="{&quot;uvWorkingDirectory&quot;:&quot;$PROJECT_DIR$&quot;,&quot;venvPath&quot;:&quot;$PROJECT_DIR$/.venv&quot;,&quot;uvPath&quot;:&quot;$USER_HOME$/.local/bin/uv&quot;}" />
+      </additional>
+    </jdk>
+  </component>
+</application>

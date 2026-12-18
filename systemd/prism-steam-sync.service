@@ -1,0 +1,12 @@
+[Unit]
+Description=Prism Launcher → Steam Instance Sync
+After=default.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python -m prism_steam_sync watch
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

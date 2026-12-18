@@ -1,0 +1,38 @@
+# Maintainer: Lorelei Aurora <iam@l5i.me>
+pkgname=prism-steam-sync-git
+pkgver=r1.0000000
+pkgrel=1
+pkgdesc="Sync Prism Launcher instances into Steam as non-Steam games (dev build from main)"
+arch=('any')
+url="https://github.com/LoreleiAurora/prism-steam-sync"
+license=('MIT')
+provides=('prism-steam-sync')
+conflicts=('prism-steam-sync')
+depends=('python' 'inotify-tools')
+optdepends=(
+  'python-pillow: generate Steam grid banners'
+)
+makedepends=('git' 'python-build' 'python-installer' 'python-hatchling')
+_repo=prism-steam-sync
+source=("$_repo::git+https://github.com/LoreleiAurora/$_repo.git#branch=main")
+sha256sums=('SKIP')
+pkgver() {
+  cd "$srcdir"/"$_repo"
+  printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+build() {
+  cd "$srcdir"/"$_repo"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$srcdir"/"$_repo"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+
+  install -Dm644 systemd/prism-steam-sync.service \
+    "$pkgdir/usr/lib/systemd/user/prism-steam-sync.service"
+  install -Dm644 systemd/prism-steam-sync-sync.service \
+    "$pkgdir/usr/lib/systemd/user/prism-steam-sync-sync.service"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
