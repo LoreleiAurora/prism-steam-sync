@@ -2,6 +2,10 @@
 
 ## 0.1.0
 
+- Initial release: syncs Prism Launcher instances into Steam as non-Steam games, with Steam grid banners and an external INI export.
+
+## 0.1.0
+
 - Sync Prism Launcher instances into Steam as non-Steam games in a configurable category, launching `prismlauncher --launch "<name>"`.
 - Watch the instances directory with inotifywait and re-sync on changes, deferring writes while Steam is running so `shortcuts.vdf` survives.
 - Generate Steam grid artwork (portrait, wide, hero, logo, icon) from each instance's `icon.png` with Pillow.
