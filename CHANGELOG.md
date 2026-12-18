@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- Initial release: syncs Prism Launcher instances into Steam as non-Steam games, with Steam grid banners and an external INI export.
+
 ## 0.1.0
 
 - Sync Prism Launcher instances into Steam as non-Steam games in a configurable category, launching `prismlauncher --launch "<name>"`.

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "prism-steam-sync"
-version = "0.1.0"
+version = "0.2.0"
 description = "Syncs Prism Launcher instances to Steam as non-Steam games"
 readme = "README.md"
 license = "MIT"
