@@ -99,6 +99,21 @@ def test_cmd_watch_syncs_and_watches(monkeypatch: Any, tmp_path: Any) -> None:
     assert len(synced) == 1
     assert popen_args[0][0][0] == "inotifywait"
     assert str(instances_dir) in popen_args[0][0]
+    # icon changes rewrite icon.png in place, so content events matter too
+    assert "modify" in popen_args[0][0]
+    assert "close_write" in popen_args[0][0]
+
+
+def test_watch_paths_covers_each_instance(tmp_path: Any) -> None:
+    instances = tmp_path / "instances"
+    for name in ("alpha", "beta"):
+        (instances / name).mkdir(parents=True)
+        (instances / name / "instance.cfg").write_text(f"name={name}\n")
+    (instances / "notaninstance").mkdir(parents=True)  # no instance.cfg
+
+    paths = watcher.watch_paths(instances)
+
+    assert paths == [str(instances), str(instances / "alpha"), str(instances / "beta")]
 
 
 def test_deferred_sync_waits_for_steam(monkeypatch: Any, tmp_path: Any) -> None:
