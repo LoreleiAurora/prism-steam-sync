@@ -122,13 +122,15 @@ def test_build_shortcut(monkeypatch: Any, tmp_path: Path) -> None:
 
     entry = steam.build_shortcut(config, "Alpha", instance)
 
-    assert entry["AppName"] == "Alpha"
+    assert entry["AppName"] == "Minecraft Alpha"
     assert entry["Exe"] == '"/usr/bin/prismlauncher"'
     assert entry["LaunchOptions"] == '--launch "Alpha"'
     assert entry["StartDir"] == str(tmp_path)
     assert entry["icon"] == str(instance / "icon.png")
     assert entry["tags"] == {"0": "Minecraft"}
-    assert entry["appid"] == steam.generate_appid("/usr/bin/prismlauncher", "Alpha")
+    assert entry["appid"] == steam.generate_appid(
+        "/usr/bin/prismlauncher", "Minecraft Alpha"
+    )
 
 
 def test_sync_shortcuts_replaces_managed_and_is_idempotent(
@@ -171,10 +173,10 @@ def test_sync_shortcuts_replaces_managed_and_is_idempotent(
     assert set(shortcuts.keys()) == {"0", "1", "2"}
     by_name = {e["AppName"]: e for e in shortcuts.values()}
     assert by_name["Foreign Game"]["Exe"] == '"/usr/bin/other"'
-    assert by_name["Alpha"]["icon"] == str(alpha / "icon.png")
-    assert by_name["Beta"]["icon"] == ""
-    assert by_name["Alpha"]["appid"] == steam.generate_appid(
-        "/usr/bin/prismlauncher", "Alpha"
+    assert by_name["Minecraft Alpha"]["icon"] == str(alpha / "icon.png")
+    assert by_name["Minecraft Beta"]["icon"] == ""
+    assert by_name["Minecraft Alpha"]["appid"] == steam.generate_appid(
+        "/usr/bin/prismlauncher", "Minecraft Alpha"
     )
     assert "Old" not in by_name
 

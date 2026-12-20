@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 from prism_steam_sync.config import (
     get_category,
+    get_display_name,
     get_icon_fallback,
     get_icon_strategy,
     get_launch_arg,
@@ -111,9 +112,10 @@ def build_shortcut(
 ) -> dict[str, Any]:
     """Build one non-Steam shortcut entry for shortcuts.vdf."""
     exe = get_launch_executable(config)
+    display = get_display_name(config, name)
     entry: dict[str, Any] = {
-        "appid": generate_appid(exe, name),
-        "AppName": name,
+        "appid": generate_appid(exe, display),
+        "AppName": display,
         "Exe": f'"{exe}"',
         "StartDir": get_start_dir(config),
         "icon": resolve_icon(config, instance_dir),

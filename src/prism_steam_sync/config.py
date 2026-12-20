@@ -21,6 +21,7 @@ def _default_values() -> dict[str, dict[str, str]]:
             "start_dir": "~",
             "icon_strategy": "instance",
             "icon_fallback": (f"{home}/.local/share/PrismLauncher/icons/minecraft.png"),
+            "name_prefix": "Minecraft ",
         },
         "steam": {
             "steam_dir": f"{home}/.steam/steam",
@@ -100,6 +101,16 @@ def _get_path(config: configparser.ConfigParser, section: str, key: str) -> Path
 
 def get_instances_dir(config: configparser.ConfigParser) -> Path:
     return _get_path(config, "prism", "instances_dir")
+
+
+def get_name_prefix(config: configparser.ConfigParser) -> str:
+    return config.get("prism", "name_prefix")
+
+
+def get_display_name(config: configparser.ConfigParser, name: str) -> str:
+    """Return the shortcut display name with the configured prefix."""
+    prefix = get_name_prefix(config)
+    return f"{prefix}{name}" if prefix else name
 
 
 def get_launch_executable(config: configparser.ConfigParser) -> str:

@@ -9,6 +9,7 @@ from prism_steam_sync.config import (
     get_banner_background,
     get_banner_padding,
     get_banners_enabled,
+    get_display_name,
     get_launch_executable,
     get_steam_dir,
 )
@@ -163,7 +164,7 @@ def sync_banners(
         if not icon_path.is_file():
             log(f"Warning: no icon.png for '{name}', skipping banners")
             continue
-        appid = generate_appid(exe, name)
+        appid = generate_appid(exe, get_display_name(config, name))
         for slot, filename in grid_filenames(appid).items():
             if generate_banner(icon_path, grid_dir / filename, slot, bg_mode, padding):
                 generated += 1

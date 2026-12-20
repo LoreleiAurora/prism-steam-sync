@@ -68,12 +68,16 @@ def test_export_writes_sections_and_preserves_foreign(
 
     parser = configparser.ConfigParser(interpolation=None)
     parser.read(ini_path)
-    assert parser.sections() == ["other", "game: Alpha", "game: Beta"]
-    assert parser.get("game: Alpha", "install_path") == str(
+    assert parser.sections() == [
+        "other",
+        "game: Minecraft Alpha",
+        "game: Minecraft Beta",
+    ]
+    assert parser.get("game: Minecraft Alpha", "install_path") == str(
         tmp_path / "instances" / "alpha"
     )
-    assert parser.get("game: Alpha", "icon") == "prism-alpha"
-    assert parser.get("game: Beta", "icon") == "prism-beta"
+    assert parser.get("game: Minecraft Alpha", "icon") == "prism-alpha"
+    assert parser.get("game: Minecraft Beta", "icon") == "prism-beta"
     assert parser.get("other", "key") == "value"
 
 
