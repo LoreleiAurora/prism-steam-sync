@@ -112,3 +112,30 @@ def test_export_removes_stale_managed_sections(
     parser = configparser.ConfigParser(interpolation=None)
     parser.read(ini_path)
     assert parser.sections() == []
+
+
+def test_export_removes_stale_section_through_symlink(
+    monkeypatch: Any, tmp_path: Path
+) -> None:
+    config = _make_config(monkeypatch, tmp_path)
+    real_instances = tmp_path / "real" / "instances"
+    real_instances.mkdir(parents=True)
+    link_instances = tmp_path / "instances"
+    link_instances.symlink_to(real_instances)
+    ini_path = tmp_path / "games" / "games.ini"
+    ini_path.parent.mkdir(parents=True)
+    ini_path.write_text(
+        textwrap.dedent(
+            f"""\
+            [game: Gone]
+            install_path = {real_instances}/gone
+            icon = prism-gone
+            """
+        )
+    )
+
+    sync_ini_export(config, [])
+
+    parser = configparser.ConfigParser(interpolation=None)
+    parser.read(ini_path)
+    assert parser.sections() == []
