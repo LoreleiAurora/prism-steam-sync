@@ -6,6 +6,7 @@ import configparser
 from pathlib import Path
 
 from prism_steam_sync.config import (
+    get_display_name,
     get_export_enabled,
     get_export_icon_fmt,
     get_export_ini_path,
@@ -54,7 +55,7 @@ def sync_ini_export(
 
     # add current instances
     for name, instance_dir in instances:
-        section = f"{GAME_SECTION_PREFIX}{name}"
+        section = f"{GAME_SECTION_PREFIX}{get_display_name(config, name)}"
         if parser.has_section(section):
             parser.remove_section(section)
         parser.add_section(section)
