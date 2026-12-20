@@ -36,6 +36,9 @@ def _default_values() -> dict[str, dict[str, str]]:
             "ini_path": "",
             "icon": "prism-{dir}",
         },
+        "icons": {
+            "icons_dir": f"{home}/.local/share/icons/hicolor",
+        },
     }
 
 
@@ -163,3 +166,10 @@ def get_export_ini_path(config: configparser.ConfigParser) -> Path | None:
 
 def get_export_icon_fmt(config: configparser.ConfigParser) -> str:
     return config.get("export", "icon")
+
+
+# ── Hicolor icon accessors ─────────────────────────────────────
+
+
+def get_icons_dir(config: configparser.ConfigParser) -> Path:
+    return _get_path(config, "icons", "icons_dir")

@@ -93,6 +93,9 @@ def test_resolve_icon_strategies(monkeypatch: Any, tmp_path: Path) -> None:
     instance.mkdir(parents=True)
     icon = instance / "icon.png"
     fallback = tmp_path / "fallback.png"
+    from prism_steam_sync import instances as instances_mod
+
+    monkeypatch.setattr(instances_mod, "find_prism_app_icon", lambda: None)
 
     # strategy "instance": empty until icon.png exists
     assert steam.resolve_icon(config, instance) == ""
@@ -133,6 +136,9 @@ def test_sync_shortcuts_replaces_managed_and_is_idempotent(
 ) -> None:
     config = _make_config(monkeypatch, tmp_path)
     _fake_steam_user(tmp_path)
+    from prism_steam_sync import instances as instances_mod
+
+    monkeypatch.setattr(instances_mod, "find_prism_app_icon", lambda: None)
     shortcuts_path = (
         tmp_path / "steam" / "userdata" / "12345678" / "config" / "shortcuts.vdf"
     )
