@@ -11,6 +11,8 @@ if TYPE_CHECKING:
 
 _INT32_MIN = -(2**31)
 _INT32_MAX = 2**31 - 1
+_UINT32_MAX = 2**32 - 1
+_UINT64_MAX = 2**64 - 1
 
 
 def parse_binary_vdf(data: bytes) -> dict[str, Any]:
@@ -39,15 +41,30 @@ def parse_binary_vdf(data: bytes) -> dict[str, Any]:
             elif btype == 0x02:
                 pos += 1
                 key, pos = read_str(pos)
-                int_value = struct.unpack_from("<i", data, pos)[0]
+                if key == "appid":
+                    int_value = struct.unpack_from("<I", data, pos)[0]
+                else:
+                    int_value = struct.unpack_from("<i", data, pos)[0]
                 pos += 4
                 result[key] = int_value
             elif btype == 0x03:
                 pos += 1
                 key, pos = read_str(pos)
-                long_value = struct.unpack_from("<q", data, pos)[0]
+                if key == "appid":
+                    # Steam writes the app id as a 64-bit value with type 0x03
+                    uint64_value = struct.unpack_from("<q", data, pos)[0]
+                    pos += 8
+                    result[key] = uint64_value
+                else:
+                    float_value = struct.unpack_from("<f", data, pos)[0]
+                    pos += 4
+                    result[key] = float_value
+            elif btype == 0x07:
+                pos += 1
+                key, pos = read_str(pos)
+                uint64_value = struct.unpack_from("<Q", data, pos)[0]
                 pos += 8
-                result[key] = long_value
+                result[key] = uint64_value
             else:
                 break
         return result, pos
@@ -69,15 +86,27 @@ def serialize_binary_vdf(d: dict[str, Any]) -> bytes:
             out.append(0x01)
             out.extend(key_bytes)
             out.extend(value.encode("utf-8") + b"\x00")
+        elif isinstance(value, float):
+            out.append(0x03)
+            out.extend(key_bytes)
+            out.extend(struct.pack("<f", value))
         elif isinstance(value, int):
             if _INT32_MIN <= value <= _INT32_MAX:
                 out.append(0x02)
                 out.extend(key_bytes)
                 out.extend(struct.pack("<i", value))
-            else:
-                out.append(0x03)
+            elif 0 <= value <= _UINT32_MAX:
+                # App ids are 32-bit values with the high bit set. Type 0x02
+                # is what Steam expects here; the high bit reads back unsigned.
+                out.append(0x02)
                 out.extend(key_bytes)
-                out.extend(struct.pack("<q", value))
+                out.extend(struct.pack("<I", value))
+            elif 0 <= value <= _UINT64_MAX:
+                out.append(0x07)
+                out.extend(key_bytes)
+                out.extend(struct.pack("<Q", value))
+            else:
+                raise ValueError(f"integer out of range for binary VDF: {value}")
         else:
             raise TypeError(f"cannot serialize {type(value).__name__} into binary VDF")
 

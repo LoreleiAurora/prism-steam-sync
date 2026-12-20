@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import struct
 from typing import Any
 
 import pytest
@@ -76,12 +77,35 @@ def test_serialize_negative_int32() -> None:
     assert decoded == original
 
 
-def test_serialize_int64_roundtrip() -> None:
+def test_serialize_uint64_roundtrip() -> None:
     big = 2**40
     encoded = serialize_binary_vdf({"n": big})
-    assert encoded.startswith(b"\x03n\x00")
+    assert encoded.startswith(b"\x07n\x00")
     decoded = parse_binary_vdf(encoded)
     assert decoded == {"n": big}
+
+
+def test_serialize_appid_uses_uint32() -> None:
+    encoded = serialize_binary_vdf({"appid": 3484830243})
+    assert encoded == b"\x02appid\x00\x23\x4a\xb6\xcf\x08"
+    assert parse_binary_vdf(encoded) == {"appid": 3484830243}
+
+
+def test_serialize_float32_roundtrip() -> None:
+    encoded = serialize_binary_vdf({"n": 1.5})
+    assert encoded.startswith(b"\x03n\x00")
+    assert parse_binary_vdf(encoded) == {"n": 1.5}
+
+
+def test_parse_steam_appid_int64(tmp_path: Any) -> None:
+    # Steam writes appid with type 0x03 and an 8-byte value
+    data = (
+        b"\x00s\x00"
+        b"\x000\x00"
+        b"\x03appid\x00" + struct.pack("<q", 3484830243) + b"\x08\x08\x08\x08"
+    )
+    parsed = parse_binary_vdf(data)
+    assert parsed["s"]["0"]["appid"] == 3484830243
 
 
 def test_serialize_rejects_unsupported_type() -> None:
