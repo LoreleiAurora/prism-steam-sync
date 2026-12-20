@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1
+
+- Remove stale exported game entries even when the instances directory is reached through a symlink
+- Use the icon Prism actually shows for each instance, and install it into the hicolor theme so steam-organizer folder icons resolve
+- Name shortcuts with a configurable prefix, `Minecraft ` by default
+- Put synced instances into the configured Steam category, in both localconfig.vdf and Steam's cloud storage, without touching existing collections
+- Write non-Steam app ids as 32-bit values Steam accepts, and read back app ids Steam itself stores as 64-bit
+- Watch each instance directory so icon and config edits trigger a sync, without watching Minecraft's own file churn
+
 ## 0.1.0
 
 - Initial release: syncs Prism Launcher instances into Steam as non-Steam games, with Steam grid banners and an external INI export.
