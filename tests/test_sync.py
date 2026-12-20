@@ -29,10 +29,20 @@ def test_sync_calls_all_stages(monkeypatch: Any, tmp_path: Any) -> None:
         "sync_ini_export",
         lambda cfg, inst: calls.append(("export", cfg, inst)),
     )
+    monkeypatch.setattr(
+        sync_mod,
+        "sync_hicolor_icons",
+        lambda cfg, inst: calls.append(("hicolor", cfg, inst)),
+    )
 
     sync_mod.sync(config)  # type: ignore[arg-type]
 
-    assert [name for name, _, _ in calls] == ["shortcuts", "banners", "export"]
+    assert [name for name, _, _ in calls] == [
+        "shortcuts",
+        "banners",
+        "export",
+        "hicolor",
+    ]
     assert all(cfg is config for _, cfg, _ in calls)
     assert all(inst is instances for _, _, inst in calls)
 
@@ -58,6 +68,8 @@ def test_sync_loads_config_when_missing(monkeypatch: Any, tmp_path: Any) -> None
     )
     monkeypatch.setattr(sync_mod, "sync_banners", lambda cfg, inst: None)
     monkeypatch.setattr(sync_mod, "sync_ini_export", lambda cfg, inst: None)
+    monkeypatch.setattr(sync_mod, "sync_hicolor_icons", lambda cfg, inst: None)
+    monkeypatch.setattr(sync_mod, "find_userdata_dirs", lambda _: [])
 
     sync_mod.sync()
 

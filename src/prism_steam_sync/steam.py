@@ -17,6 +17,7 @@ from prism_steam_sync.config import (
     get_steam_dir,
     get_steam_userdata,
 )
+from prism_steam_sync.instances import find_instance_icon
 from prism_steam_sync.vdf import parse_binary_vdf, write_binary_vdf
 
 if TYPE_CHECKING:
@@ -87,14 +88,18 @@ def is_steam_running(config: configparser.ConfigParser) -> bool:
 
 
 def resolve_icon(config: configparser.ConfigParser, instance_dir: Path) -> str:
-    """Return the icon path to store in a shortcut ("" for none)."""
-    strategy = get_icon_strategy(config)
-    if strategy == "none":
+    """Return the icon path to store in a shortcut ("" for none).
+
+    Mirrors what Prism shows: the central library icon for the instance's
+    iconKey, or Prism's own app icon for the default key. instance.png only
+    counts when there is no library icon behind it.
+    """
+    if get_icon_strategy(config) == "none":
         return ""
-    icon_png = instance_dir / "icon.png"
-    if icon_png.is_file():
-        return str(icon_png)
-    if strategy == "fallback":
+    icon = find_instance_icon(instance_dir)
+    if icon is not None:
+        return str(icon)
+    if get_icon_strategy(config) == "fallback":
         fallback = get_icon_fallback(config)
         if fallback.is_file():
             return str(fallback)
