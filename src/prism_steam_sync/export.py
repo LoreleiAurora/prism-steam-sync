@@ -38,7 +38,7 @@ def sync_ini_export(
     if ini_path.is_file():
         parser.read(ini_path)
 
-    instances_dir = get_instances_dir(config)
+    instances_dir = get_instances_dir(config).resolve()
     icon_fmt = get_export_icon_fmt(config)
 
     # remove our old [game: ...] sections
@@ -46,7 +46,10 @@ def sync_ini_export(
         if not section.startswith(GAME_SECTION_PREFIX):
             continue
         install = parser.get(section, "install_path", fallback="", raw=True)
-        if str(Path(install).expanduser()).startswith(str(instances_dir)):
+        if not install:
+            continue
+        install_path = Path(install).expanduser().resolve()
+        if install_path.is_relative_to(instances_dir):
             parser.remove_section(section)
 
     # add current instances
